@@ -1,0 +1,122 @@
+# =========================
+# IDE / editor
+# =========================
+.idea/
+.vscode/
+
+# =========================
+# Python cache / extensions
+# =========================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# =========================
+# Build / package
+# =========================
+build/
+dist/
+*.egg-info/
+.eggs/
+pip-wheel-metadata/
+*.whl
+
+# =========================
+# Virtual env / local env
+# =========================
+.venv/
+venv/
+env/
+ENV/
+.python-version
+
+# =========================
+# Logs / runtime files
+# =========================
+*.log
+*.out
+*.err
+nohup.out
+
+# =========================
+# Dataset / checkpoints / pretrained
+# =========================
+data/
+datasets/
+ckpts/
+checkpoints/
+pretrained/
+weights/
+bevfusion/
+
+# =========================
+# Training / testing outputs
+# =========================
+runs/
+debug/
+dump/
+result/
+results/
+res/
+outputs/
+work_dirs/
+wandb/
+tb_logs/
+
+# =========================
+# Model / array / serialized files
+# =========================
+*.pth
+*.pt
+*.ckpt
+*.bin
+*.onnx
+*.engine
+*.npy
+*.npz
+*.pkl
+*.pickle
+
+# =========================
+# Archives / compressed files
+# =========================
+*.zip
+*.tar
+*.gz
+*.tgz
+*.bz2
+*.xz
+*.7z
+*.rar
+
+# =========================
+# Media generated during experiments
+# =========================
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.png
+*.jpg
+*.jpeg
+*.gif
+*.bmp
+
+# 保留文档资源
+!assets/
+!assets/**
+!qat/README.md
+
+# =========================
+# Caches / test artifacts
+# =========================
+.pytest_cache/
+.mypy_cache/
+.cache/
+
+# =========================
+# OS files
+# =========================
+.DS_Store
+Thumbs.db
