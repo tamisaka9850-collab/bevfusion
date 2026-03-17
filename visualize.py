@@ -55,7 +55,7 @@ def main() -> None:
 
     cfg = Config(recursive_eval(configs), filename=args.config)
 
-    torch.backends.cudnn.benchmark = cfg.cudnn_benchmark
+    torch.backends.cudnn.benchmark = getattr(cfg, "cudnn_benchmark", False)
     torch.cuda.set_device(dist.local_rank())
 
     # build the dataloader

@@ -10,7 +10,7 @@ from mmcv.parallel import MMDistributedDataParallel
 from mmcv.runner import load_checkpoint
 from torchpack import distributed as dist
 from torchpack.utils.config import configs
-from torchpack.utils.tqdm import tqdm
+from tqdm import tqdm
 
 from mmdet3d.core import LiDARInstance3DBoxes
 from mmdet3d.core.utils import visualize_camera, visualize_lidar, visualize_map
@@ -86,7 +86,11 @@ def main() -> None:
         if args.mode == "pred":
             with torch.inference_mode():
                 outputs = model(**data)
-
+            raw_pred = outputs[0]
+            pred = raw_pred.get("pts_bbox", raw_pred)
+        else:
+            raw_pred = None
+            pred = None
         if args.mode == "gt" and "gt_bboxes_3d" in data:
             bboxes = data["gt_bboxes_3d"].data[0][0].tensor.numpy()
             labels = data["gt_labels_3d"].data[0][0].numpy()
@@ -98,10 +102,10 @@ def main() -> None:
 
             bboxes[..., 2] -= bboxes[..., 5] / 2
             bboxes = LiDARInstance3DBoxes(bboxes, box_dim=9)
-        elif args.mode == "pred" and "boxes_3d" in outputs[0]:
-            bboxes = outputs[0]["boxes_3d"].tensor.numpy()
-            scores = outputs[0]["scores_3d"].numpy()
-            labels = outputs[0]["labels_3d"].numpy()
+        elif args.mode == "pred" and pred is not None and "boxes_3d" in pred:
+            bboxes = pred["boxes_3d"].tensor.numpy()
+            scores = pred["scores_3d"].numpy()
+            labels = pred["labels_3d"].numpy()
 
             if args.bbox_classes is not None:
                 indices = np.isin(labels, args.bbox_classes)
@@ -124,8 +128,8 @@ def main() -> None:
         if args.mode == "gt" and "gt_masks_bev" in data:
             masks = data["gt_masks_bev"].data[0].numpy()
             masks = masks.astype(np.bool)
-        elif args.mode == "pred" and "masks_bev" in outputs[0]:
-            masks = outputs[0]["masks_bev"].numpy()
+        elif args.mode == "pred" and raw_pred is not None and "masks_bev" in raw_pred:
+            masks = raw_pred["masks_bev"].numpy()
             masks = masks >= args.map_score
         else:
             masks = None

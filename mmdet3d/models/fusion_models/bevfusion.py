@@ -99,8 +99,6 @@ class BEVFusion(Base3DFusionModel):
         lidar_aug_matrix,
         img_metas,
     ) -> torch.Tensor:
-        
-        # start_time = time.time()
 
         B, N, C, H, W = x.size()
         x = x.view(B * N, C, H, W)
@@ -108,29 +106,59 @@ class BEVFusion(Base3DFusionModel):
         x = self.encoders["camera"]["backbone"](x)
         x = self.encoders["camera"]["neck"](x)
 
-        # feature_extraction_time = (time.time() - start_time) * 1000  # Convert to milliseconds
-        # print(f"camera backbone + neck time: {feature_extraction_time:.4f} ms")
-
-
         if not isinstance(x, torch.Tensor):
             x = x[0]
 
         BN, C, H, W = x.size()
         x = x.view(B, int(BN / B), C, H, W)
 
-        x = self.encoders["camera"]["vtransform"](
-            x,
-            points,
-            camera2ego,
-            lidar2ego,
-            lidar2camera,
-            lidar2image,
-            camera_intrinsics,
-            camera2lidar,
-            img_aug_matrix,
-            lidar_aug_matrix,
-            img_metas,
-        )
+        def _to_tensor(x, ref):
+            if isinstance(x, list):
+                x = torch.stack(x, dim=0)
+            if not isinstance(x, torch.Tensor):
+                x = torch.as_tensor(x, device=ref.device)
+            else:
+                x = x.to(ref.device)
+            return x
+
+        camera2ego = _to_tensor(camera2ego, x)
+        lidar2ego = _to_tensor(lidar2ego, x)
+        lidar2camera = _to_tensor(lidar2camera, x)
+        lidar2image = _to_tensor(lidar2image, x)
+        camera_intrinsics = _to_tensor(camera_intrinsics, x)
+        camera2lidar = _to_tensor(camera2lidar, x)
+        img_aug_matrix = _to_tensor(img_aug_matrix, x)
+        lidar_aug_matrix = _to_tensor(lidar_aug_matrix, x)
+
+        vtransform = self.encoders["camera"]["vtransform"]
+
+        if hasattr(vtransform, "dtransform"):
+            x = vtransform(
+                x,
+                points,
+                camera2ego,
+                lidar2ego,
+                lidar2camera,
+                lidar2image,
+                camera_intrinsics,
+                camera2lidar,
+                img_aug_matrix,
+                lidar_aug_matrix,
+                img_metas,
+            )
+        else:
+            x = vtransform(
+                x,
+                camera2ego,
+                lidar2ego,
+                lidar2camera,
+                lidar2image,
+                camera_intrinsics,
+                camera2lidar,
+                img_aug_matrix,
+                lidar_aug_matrix,
+                img_metas,
+            )
         return x
 
     def extract_lidar_features(self, x) -> torch.Tensor:

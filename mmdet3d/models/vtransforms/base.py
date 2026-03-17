@@ -167,7 +167,6 @@ class BaseTransform(nn.Module):
     def forward(
         self,
         img,
-        points,
         camera2ego,
         lidar2ego,
         lidar2camera,
@@ -176,8 +175,26 @@ class BaseTransform(nn.Module):
         camera2lidar,
         img_aug_matrix,
         lidar_aug_matrix,
+        metas=None,
         **kwargs,
     ):
+        def _ensure_tensor(x, ref):
+            if isinstance(x, torch.Tensor):
+                return x.to(ref.device)
+            if isinstance(x, list):
+                if len(x) > 0 and isinstance(x[0], torch.Tensor):
+                    return torch.stack([t.to(ref.device) for t in x], dim=0)
+                return torch.as_tensor(x, device=ref.device)
+            return torch.as_tensor(x, device=ref.device)
+
+        camera2ego = _ensure_tensor(camera2ego, img)
+        lidar2ego = _ensure_tensor(lidar2ego, img)
+        lidar2camera = _ensure_tensor(lidar2camera, img)
+        lidar2image = _ensure_tensor(lidar2image, img)
+        camera_intrinsics = _ensure_tensor(camera_intrinsics, img)
+        camera2lidar = _ensure_tensor(camera2lidar, img)
+        img_aug_matrix = _ensure_tensor(img_aug_matrix, img)
+        lidar_aug_matrix = _ensure_tensor(lidar_aug_matrix, img)
         rots = camera2ego[..., :3, :3]
         trans = camera2ego[..., :3, 3]
         intrins = camera_intrinsics[..., :3, :3]
@@ -211,7 +228,7 @@ class BaseDepthTransform(BaseTransform):
     def forward(
         self,
         img,
-        points,
+        # points,
         sensor2ego,
         lidar2ego,
         lidar2camera,
@@ -220,7 +237,7 @@ class BaseDepthTransform(BaseTransform):
         camera2lidar,
         img_aug_matrix,
         lidar_aug_matrix,
-        metas,
+        metas=None,
         **kwargs,
     ):
         rots = sensor2ego[..., :3, :3]
